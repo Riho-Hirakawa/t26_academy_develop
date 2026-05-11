@@ -42,7 +42,23 @@ public class BookMstService {
 
         return bookMstDtoList;
     }
-    
+    @Transactional
+    //重複してなかったら登録する、重複してたら登録しない
+public boolean registerBook(BookMst bookMst) {
+
+    //ISBN重複チェック
+    Optional<BookMst> duplicate
+        = bookMstRepository.findByIsbn(bookMst.getIsbn());
+
+    if (duplicate.isPresent()) {
+        return false; // 重複あり → 登録できない
+    }
+
+    //登録処理
+    bookMstRepository.save(bookMst);
+
+    return true; //登録できた
+}
 }
 
 

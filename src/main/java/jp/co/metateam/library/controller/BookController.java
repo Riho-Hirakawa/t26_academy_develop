@@ -13,6 +13,8 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Size;
 import jp.co.metateam.library.model.BookMst;
 import jp.co.metateam.library.model.BookMstDto;
 import jp.co.metateam.library.service.BookMstService;
@@ -50,5 +52,38 @@ public class BookController {
 
         return "book/add";
     }
+
+
+     @PostMapping("/book/add")
+public String add(@Valid @ModelAttribute BookMstDto bookMstDto,
+                  BindingResult result,
+                  RedirectAttributes ra,
+                  Model model) {
+
+    // ① 入力チェック　エラーがあったら登録画面にもどる
+    if (result.hasErrors()) {
+        return "book/add";
+    }
+
+    // ② DTOをEntityに変換　Serviceに渡すためのEntityを作成
+    BookMst bookMst = new BookMst();
+    bookMst.setIsbn(bookMstDto.getIsbn());
+    bookMst.setTitle(bookMstDto.getTitle());
+
+    // ③ Serviceで重複チェック＋登録
+    boolean success = bookMstService.registerBook(bookMst);
+
+    // ④ 重複エラー　あったら登録画面にもどる
+    if (!success) {
+        result.rejectValue(
+            "isbn",
+            "duplicate",
+            "ISBNが既に登録されています"
+        );
+        return "book/add";
+    }
+
     
+    return "redirect:/book/index";
+}
 }
