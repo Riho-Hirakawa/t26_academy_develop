@@ -57,7 +57,7 @@ public class BookController {
     public String add(@Valid @ModelAttribute BookMstDto bookMstDto, BindingResult result, RedirectAttributes ra,
             Model model) {
 
-        // ① 入力チェック エラーがあったら登録画面にもどる
+    // ① 入力チェック　エラーがあったら登録画面にもどる
         if (result.hasErrors()) {
 
             if (result.hasFieldErrors("title")) {
@@ -90,15 +90,15 @@ public class BookController {
             return "book/add";
         }
 
-        // ② DTOをEntityに変換 Serviceに渡すためのEntityを作成
+    // ② DTOをEntityに変換 Serviceに渡すためのEntityを作成
         BookMst bookMst = new BookMst();
         bookMst.setIsbn(bookMstDto.getIsbn().trim());
         bookMst.setTitle(bookMstDto.getTitle().trim());
 
-        // ③ Serviceで重複チェック登録
+    // ③ Serviceで重複チェック登録
         boolean success = bookMstService.registerBook(bookMst);
 
-        // ④ 重複エラー あったら登録画面にもどる
+    // ④ 重複エラー あったら登録画面にもどる
         if (!success) {
             model.addAttribute(
                     "errISBN",

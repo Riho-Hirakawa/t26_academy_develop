@@ -42,7 +42,6 @@ public class BookMstService {
 
         return bookMstDtoList;
     }
-
     @Transactional
     // 重複してなかったら登録する、重複してたら登録しない
     public boolean registerBook(BookMst bookMst) {
